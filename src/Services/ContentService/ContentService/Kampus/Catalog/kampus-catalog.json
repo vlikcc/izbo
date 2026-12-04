@@ -47,6 +47,13 @@
     "k-toplam-tahmin",
     "k-eldeli-toplama"
    ]
+  },
+  "3-fen": {
+   "grade": 3,
+   "subject": "fen",
+   "topics": [
+    "fen3-bilimsel-bilgi"
+   ]
   }
  },
  "topics": {
@@ -2244,6 +2251,284 @@
     }
    ],
    "check": []
+  },
+  "fen3-bilimsel-bilgi": {
+   "course": "3-fen",
+   "grade": 3,
+   "subject": "fen",
+   "title": "Bilimsel Bilgiye Ulaşma Yolları",
+   "meeting": false,
+   "stops": [
+    "anlatim",
+    "alistirma",
+    "minitest",
+    "ozet"
+   ],
+   "exercises": [
+    {
+     "id": "fb1-a1",
+     "type": "fen-sort",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "s1=yes",
+      "s2=no",
+      "s3=yes",
+      "s4=yes",
+      "s5=no",
+      "s6=yes",
+      "s7=yes",
+      "s8=no"
+     ]
+    },
+    {
+     "id": "fb1-a2",
+     "type": "fen-kids",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "oguz=Gözlem yapma",
+      "ayca=İletişim kurma",
+      "mete=Deney yapma",
+      "sema=Tahmin etme"
+     ],
+     "options": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    {
+     "id": "fb1-a3",
+     "type": "fen-remote",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "r1",
+      "r3",
+      "r5",
+      "r7"
+     ]
+    },
+    {
+     "id": "fb1-a4",
+     "type": "fen-puzzle",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "z1=veri",
+      "z2=veri toplama",
+      "z3=karşılaştırma",
+      "z4=çıkarım"
+     ],
+     "options": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    {
+     "id": "fb1-a5",
+     "type": "fen-efe",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "e1=Tahmin etme",
+      "e2=Deney yapma",
+      "e3=Veri kaydetme",
+      "e4=Çıkarım yapma"
+     ],
+     "options": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    {
+     "id": "fb1-a6",
+     "type": "fen-wordsearch",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "GÖZLEM",
+      "MODEL",
+      "VERİ",
+      "DENEY",
+      "BELGE",
+      "TAHMİN",
+      "ÇIKARIM"
+     ]
+    },
+    {
+     "id": "fb1-a7",
+     "type": "fen-rocket-tf",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "t1=D",
+      "t2=Y",
+      "t3=Y",
+      "t4=D",
+      "t5=D",
+      "t6=Y"
+     ]
+    }
+   ],
+   "testPool": [
+    {
+     "id": "fb1-t1",
+     "type": "choice",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "a"
+     ],
+     "options": [
+      {
+       "v": "a",
+       "label": "Model oluşturma"
+      },
+      {
+       "v": "b",
+       "label": "Sadece dinleme"
+      },
+      {
+       "v": "c",
+       "label": "Rastgele tahmin"
+      }
+     ]
+    },
+    {
+     "id": "fb1-t2",
+     "type": "choice",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "a"
+     ],
+     "options": [
+      {
+       "v": "a",
+       "label": "Deney ve gözlem yapılmalıdır"
+      },
+      {
+       "v": "b",
+       "label": "Hiçbir şey yapmadan vazgeçilmelidir"
+      },
+      {
+       "v": "c",
+       "label": "Sadece televizyon izlenmelidir"
+      }
+     ]
+    },
+    {
+     "id": "fb1-t3",
+     "type": "tf",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "true"
+     ]
+    },
+    {
+     "id": "fb1-t4",
+     "type": "choice",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "a"
+     ],
+     "options": [
+      {
+       "v": "a",
+       "label": "İnsansız hava araçları (Drone / İHA)"
+      },
+      {
+       "v": "b",
+       "label": "El arabası"
+      },
+      {
+       "v": "c",
+       "label": "Ütü"
+      }
+     ]
+    },
+    {
+     "id": "fb1-t5",
+     "type": "tf",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "true"
+     ]
+    }
+   ],
+   "practice": [],
+   "check": [
+    {
+     "id": "fb1-t1",
+     "type": "choice",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "a"
+     ],
+     "options": [
+      {
+       "v": "a",
+       "label": "Model oluşturma"
+      },
+      {
+       "v": "b",
+       "label": "Sadece dinleme"
+      },
+      {
+       "v": "c",
+       "label": "Rastgele tahmin"
+      }
+     ]
+    },
+    {
+     "id": "fb1-t2",
+     "type": "choice",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "a"
+     ],
+     "options": [
+      {
+       "v": "a",
+       "label": "Deney ve gözlem yapılmalıdır"
+      },
+      {
+       "v": "b",
+       "label": "Hiçbir şey yapmadan vazgeçilmelidir"
+      },
+      {
+       "v": "c",
+       "label": "Sadece televizyon izlenmelidir"
+      }
+     ]
+    },
+    {
+     "id": "fb1-t4",
+     "type": "choice",
+     "skill": "Bilimsel bilgiye ulaşma yolları",
+     "answer": [
+      "a"
+     ],
+     "options": [
+      {
+       "v": "a",
+       "label": "İnsansız hava araçları (Drone / İHA)"
+      },
+      {
+       "v": "b",
+       "label": "El arabası"
+      },
+      {
+       "v": "c",
+       "label": "Ütü"
+      }
+     ]
+    }
+   ]
   },
   "p-1000e-kadar": {
    "course": "3-matematik",

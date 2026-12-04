@@ -1,0 +1,415 @@
+/* Defter sayfası (Konu Özeti): A4, açık gri çift çizgi, kırmızı kenar çizgisi,
+   TTKB Dik Temel Abece. Çizim ve heceleme js/defter.js'te.
+
+   TTKB Bold ölçüleri (em başına): büyük A taban çizgisinin 0.012 altından
+   0.727 üstüne uzanır (0.739). Çizgiler 0.739em arayla gelir; her yazı satırı
+   iki aralık kaplar (1.478em): büyük harf bir aralığı tam doldurur, sonraki
+   aralık kuyruklara (0.331) ve büyük harf noktalarına (0.17) kalır.
+   line-height 1.478em ile taban 0.929em'de: alt çizgi 0.941em, üst çizgi 0.202em.
+   Satır 0 boş kenar, satır 1 başlık, yazı satır 2'den başlar. */
+
+/* Ad bilerek farklı: bilgisayarda aynı adla kurulu eski bir TTKB sürümü varsa
+   tarayıcı onu kullanmasın (eski sürümde ş ve ç içi boş çıkabiliyor). */
+@font-face {
+  font-family: 'YZ Defter TTKB';
+  src: url('../assets/fonts/TTKBDikTemelAbece-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: block;
+}
+
+.defter-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  overflow: hidden;
+  container-type: inline-size; /* yazı A4 genişliğine göre ölçeklenir (cqw) */
+  box-shadow: 0 10px 28px rgba(43, 60, 90, .18);
+  border-radius: 4px;
+}
+.defter-page.is-long { aspect-ratio: auto; }
+
+.defter-margin {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 7.8cqw;
+  width: 2px;
+  background: #F26660;
+  z-index: 3;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.defter-rules, .defter-title, .defter-text {
+  --row: 1.478em;
+  --cap-line: 0.202em;
+  --base-line: 0.941em;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-family: 'YZ Defter TTKB', 'Nunito', sans-serif;
+  /* A4'te 20 punto. Ekranda js/defter.js çizgi aralığını tam cihaz pikseline
+     denk getirmek için --defter-fs'i çok az değiştirir (bütün aralıklar eşit görünür). */
+  font-size: var(--defter-fs, calc(100cqw * 20 / 595.28));
+  font-weight: 700;
+  line-height: var(--row);
+  letter-spacing: -0.02em;
+  color: #2B2620;
+}
+
+.defter-rules { z-index: 1; overflow: hidden; pointer-events: none; }
+.defter-rule {
+  position: absolute;
+  left: 0; right: 0;
+  height: 0;
+  border-top: 1px solid #E3E3E3;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Başlık: satır 1'de, 1. ve 2. çizginin arasında; kırmızı çizgi ile sayfa sonu arasında ortalı */
+.defter-title {
+  inset: var(--row) 0 auto 7.8cqw;
+  height: var(--row);
+  z-index: 2;
+  padding: 0 0.5em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #E3201B;
+}
+
+.defter-text {
+  z-index: 2;
+  padding: calc(var(--row) * 2) 0.5em 0.739em calc(7.8cqw + 0.3em);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.defter-page.is-long .defter-text { position: relative; inset: auto; }
+.defter-red { color: #E3201B; }
+.defter-title, .defter-text, .defter-red {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---- Konu Özeti ekranı: çerçevesiz tam ekran mavi zemin, alt alta kaydırılabilir sayfalar ---- */
+.mv-defter-frame {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 30;
+  max-width: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: linear-gradient(160deg, #D6E6F3 0%, #C9DCEC 55%, #BFD5E8 100%) !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.defter-stage {
+  background: transparent;
+  padding: 24px 20px 64px;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+.defter-top-bar {
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.defter-print-btn,
+.defter-done-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(43, 38, 32, 0.14);
+  border-radius: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(43, 38, 32, 0.10);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.defter-print-btn {
+  background: #FFFFFF;
+  color: #2B2620;
+}
+.defter-print-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: #E3201B;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.defter-print-btn:hover {
+  border-color: rgba(227, 32, 27, 0.35);
+  background: #FFFDFC;
+  box-shadow: 0 5px 14px rgba(43, 38, 32, 0.14);
+  transform: translateY(-1px);
+}
+.defter-done-btn {
+  background: linear-gradient(180deg, #5F4CE8 0%, #4A38D1 100%);
+  border-color: #3E2EB8;
+  color: #FFFFFF;
+}
+.defter-done-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 5px 14px rgba(74, 56, 209, 0.28);
+  transform: translateY(-1px);
+}
+.defter-print-btn:active,
+.defter-done-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(43, 38, 32, 0.10);
+}
+.defter-stage .defter-page { max-width: 210mm; margin: 0 auto; }
+.defter-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+.defter-stack .defter-page,
+.defter-stack .defter-cutout-page {
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+}
+
+/* ---- Çok sayfalı resimli defter notu (salt okunur PDF görünümü) ---- */
+.defter-page.is-rich {
+  border-radius: 12px;
+}
+.defter-page.is-rich .defter-rules,
+.defter-page.is-rich .defter-title,
+.defter-page.is-rich .defter-text,
+.defter-page.is-rich .defter-footer {
+  --row: 1.478em;
+  --cap-line: 0.202em;
+  --base-line: 0.941em;
+  font-family: 'YZ Defter TTKB', 'Nunito', sans-serif;
+  font-size: var(--defter-fs, calc(100cqw * 19.283 / 595.28));
+  font-weight: 700;
+  line-height: var(--row);
+  letter-spacing: -0.02em;
+}
+.defter-page.is-rich .defter-title {
+  letter-spacing: -0.015em;
+  padding: 0 0.7em;
+}
+.defter-page.is-rich .defter-text {
+  padding: calc(var(--row) * 2) 0.72em calc(var(--row) * 1.4) calc(7.8cqw + 0.42em);
+  white-space: normal;
+  overflow: hidden;
+}
+.defter-page.is-rich .defter-text.no-title {
+  padding-top: var(--row);
+}
+.defter-bold {
+  font-weight: 700;
+  -webkit-text-stroke: 0.032em currentColor;
+  paint-order: stroke fill;
+}
+.defter-u {
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
+  text-decoration-thickness: 0.08em;
+}
+.defter-dot {
+  display: inline-block;
+  width: 0.28em;
+  height: 0.28em;
+  border-radius: 50%;
+  background: #E3201B;
+  vertical-align: 0.14em;
+  margin-right: 0.28em;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.defter-line { margin: 0; min-height: var(--row); }
+.defter-indent { text-indent: 1.6em; }
+.defter-spacer { height: var(--row); }
+.defter-way {
+  display: grid;
+  grid-template-columns: 4.1em 1fr;
+  column-gap: 0.45em;
+  align-items: start;
+  min-height: calc(var(--row) * 3);
+}
+.defter-way-art {
+  height: calc(var(--row) * 3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  pointer-events: none;
+}
+.defter-way-art img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(var(--row) * 2.85);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.defter-way-body { margin: 0; min-height: calc(var(--row) * 3); }
+.defter-way-body p { margin: 0; }
+.defter-footer {
+  position: absolute;
+  left: calc(7.8cqw + 0.42em);
+  right: 0.72em;
+  bottom: 0.35em;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #7C7368;
+  letter-spacing: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.defter-footer span { font-size: 0.52em; line-height: 1.2; }
+
+/* ---- Öğretmen için düz beyaz kes-yapıştır görsel sayfası ---- */
+.defter-cutout-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  overflow: hidden;
+  container-type: inline-size;
+  box-shadow: 0 10px 28px rgba(43, 60, 90, .18);
+  border-radius: 12px;
+}
+.defter-cutout-inner {
+  position: absolute;
+  inset: 0;
+  padding: 3.2cqw 3.6cqw 3.0cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.8cqw;
+  font-family: 'YZ Defter TTKB', 'Nunito', sans-serif;
+  color: #2B2620;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.defter-cutout-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.5px dashed #C7C3BC;
+  padding-bottom: 0.85cqw;
+}
+.defter-cutout-title { margin: 0; font-size: 2.1cqw; font-weight: 700; color: #2B2620; }
+.defter-cutout-note { font-size: 1.5cqw; font-weight: 700; color: #7C7368; }
+.defter-cutout-sub { margin: 0 0 0.7cqw 0; font-size: 1.55cqw; font-weight: 700; color: #7C7368; }
+.defter-cut-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.defter-cut-strips {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  border-top: 1px dashed #B8B8B8;
+  border-left: 1px dashed #B8B8B8;
+}
+.defter-cut-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-height: 0;
+  overflow: hidden;
+}
+.defter-cut-cell {
+  position: relative;
+  border-right: 1px dashed #B8B8B8;
+  border-bottom: 1px dashed #B8B8B8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.0cqw;
+  min-height: 0;
+  overflow: hidden;
+}
+.defter-cut-cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.defter-cut-num {
+  position: absolute;
+  top: 0.4cqw;
+  left: 0.6cqw;
+  font-size: 1.35cqw;
+  font-weight: 700;
+  color: #9A938A;
+}
+.defter-close {
+  position: fixed;
+  top: 16px; right: 20px;
+  z-index: 35;
+}
+
+/* ---- Yazdırma: yalnız A4 sayfa ---- */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body.defter-print { margin: 0; background: #fff; }
+  body.defter-print .defter-page {
+    width: 210mm; height: 297mm;
+    aspect-ratio: auto;
+    box-shadow: none; border-radius: 0;
+    break-after: page;
+  }
+  /* Kâğıtta Chrome her çizgiyi tam CSS pikseline kaydırır; 20 punto kesirli
+     bir aralık (19,71px) verir ve bazı satırlar çizgiden kopar. Aralığı tam
+     20px yapan boyut (yaklaşık 20,3 punto) bütün çizgileri harflerle hizalı tutar. */
+  body.defter-print .defter-rules,
+  body.defter-print .defter-title,
+  body.defter-print .defter-text { font-size: calc(20px / 0.739) !important; }
+
+  /* Çok sayfalı resimli defter notu yazdırma: her sayfa tam 1 A4, taşma yok */
+  body.defter-print.is-multi { width: 100%; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body.defter-print.is-multi .defter-stack {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  body.defter-print.is-multi .defter-page.is-rich,
+  body.defter-print.is-multi .defter-cutout-page {
+    width: 100% !important;
+    max-width: none !important;
+    height: 99.6vh !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.defter-print.is-multi .defter-stack > :last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+  body.defter-print.is-multi .defter-page.is-rich .defter-rules,
+  body.defter-print.is-multi .defter-page.is-rich .defter-title,
+  body.defter-print.is-multi .defter-page.is-rich .defter-text,
+  body.defter-print.is-multi .defter-page.is-rich .defter-footer {
+    font-size: calc(100cqw * 19.283 / 595.28) !important;
+  }
+}
+

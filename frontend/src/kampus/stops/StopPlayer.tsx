@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Durak oynatıcı (prototipte stops.js Stops.mount):
 // 🎧 Konu Anlatımı (video) · ✏️ Alıştırmalar · ✅ Mini Test · 📖 Konu Özeti.
+// Fen Bilimleri konularında tam ekran düzenler: sayfa anlatımı (PageLesson), zengin Fen etkinlikleri (FenExercises)
+// ve defter görünümlü özet (DefterSummary). Bitince hepsi aynı "tamamlandı" ekranına döner.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -11,6 +13,10 @@ import { Char, GainLine } from '../components/Char';
 import { useCharReact } from '../components/useCharReact';
 import { AskQuestion } from './AskQuestion';
 import { Bubble } from './Bubble';
+import { DefterSummary } from './DefterSummary';
+import { FenExercises } from './FenExercises';
+import { FenEx } from './fenEx';
+import { PageLesson } from './PageLesson';
 import { StarNote } from './StarNote';
 import { answerText } from './questions';
 import { printSummary } from './print';
@@ -44,6 +50,19 @@ export function StopPlayer({ topicId, student, stopId, exitHref }: StopPlayerPro
     const sayN = useRef(0);
     const [videoW, setVideoW] = useState(0);
     const [videoOpen, setVideoOpen] = useState(false);
+    // Tam ekran Fen düzenleri: her adımı kendi sayfası olan anlatım, zengin Fen etkinlikleri, çok sayfalı defter özeti
+    const pageLesson = C.lesson.length > 0 && C.lesson.every((sc: any) => sc.page);
+    const fenExercises = C.exercises.length > 0 && C.exercises.every((x: any) => FenEx.isFenType(x.type));
+    const notebook = !!(C.summary && C.summary.notebook && C.summary.notebook.pages && C.summary.notebook.pages.length);
+    // Bütün adımlar ilk kez bitince durak hemen kaydedilir (öğrenci Bitir'e basmadan çıksa da uydu renklensin); Bitir bu sonucu gösterir
+    const preSaved = useRef<Promise<any> | null>(null);
+    const preSave = (ans: Record<string, any>) => {
+        answers.current = ans;
+        if (preSaved.current || Store.stopsDone(sid, topicId).includes(stopId)) return;
+        const pending = Store.saveStop(sid, topicId, stopId, ans);
+        preSaved.current = pending;
+        pending.catch(() => { if (preSaved.current === pending) preSaved.current = null; });
+    };
 
     // ---- ✅ Mini Test: geçerli deneme Store'dan okunur ----
     const pool: any[] = C.testPool;
@@ -93,8 +112,8 @@ export function StopPlayer({ topicId, student, stopId, exitHref }: StopPlayerPro
         busy.current = true;
         stopSpeak();
         let r: any;
-        try { r = await Store.saveStop(sid, topicId, stopId, answers.current); }
-        catch (e) { busy.current = false; toast((e as Error).message); return; }
+        try { r = await (preSaved.current || Store.saveStop(sid, topicId, stopId, answers.current)); }
+        catch (e) { preSaved.current = null; busy.current = false; toast((e as Error).message); return; }
         const prog = await Store.loadProgress().catch(() => null);
         const done: string[] = (prog?.stops || {})[topicId] || [stopId];
         const nextStop = topicStops(topic).map((x: any) => x.id).find((id: string) => !done.includes(id));
@@ -261,6 +280,25 @@ export function StopPlayer({ topicId, student, stopId, exitHref }: StopPlayerPro
             </div>
         );
     }
+
+    // ---- Tam ekran Fen düzenleri (kendi çerçeveleri var; oynatıcının üst çubuğu ve karakteri gösterilmez) ----
+    const doneNow = Store.stopsDone(sid, topicId);
+    let full: ReactNode = null;
+    if (view.v === 'lesson' && pageLesson) {
+        full = <PageLesson topic={topic} topicId={topicId} sid={sid} slides={C.lesson} exitHref={exitHref} onComplete={() => preSave({})} onFinish={finishStop} />;
+    } else if (view.v === 'ex' && fenExercises) {
+        full = (
+            <FenExercises
+                topic={topic} topicId={topicId} sid={sid} exercises={C.exercises} exitHref={exitHref}
+                nextStop={topicStops(topic).map((x: any) => x.id).find((id: string) => id !== stopId && !doneNow.includes(id))}
+                onComplete={preSave}
+                onFinish={(ans) => { answers.current = ans; void finishStop(); }}
+            />
+        );
+    } else if (view.v === 'summary' && notebook) {
+        full = <DefterSummary topic={topic} summary={C.summary} exitHref={exitHref} onFinish={finishStop} />;
+    }
+    if (full) return <div className="player stop-player" style={{ '--sc': st.color } as CSSProperties}>{full}</div>;
 
     const isVideo = view.v === 'lesson';
     return (

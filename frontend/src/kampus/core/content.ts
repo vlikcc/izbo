@@ -4,6 +4,8 @@
 import {
   TOPICS
 } from './data';
+// 3. sınıf Fen Bilimleri konuları (Bilimsel Bilgiye Ulaşma Yolları) ayrı dosyada; katalog dışa aktarımı da bu yoldan alır.
+import './content-fen3';
 
 // 3. sınıf Matematik · 1. Tema: Sayılar ve Nicelikler (1) — örnek olarak hazırlanan tam tema.
 // Kaynak: MEB TYMM, https://tymm.meb.gov.tr/ilkokul-matematik-dersi/unite/249 (MAT.3.1.1 – MAT.3.1.8)

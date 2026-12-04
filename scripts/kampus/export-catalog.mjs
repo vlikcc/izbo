@@ -39,11 +39,19 @@ try {
   });
   const D = await import(pathToFileURL(bundle).href);
 
+  // Zengin Fen etkinliklerinin (fen-*) tek bir cevabı yoktur; doğru çözüm "yuva=değer" listesi olarak yazılır
+  // (fen-remote: seçilmesi gereken kartlar, fen-wordsearch: bulunacak kelimeler).
+  const fenKey = q => q.type === 'fen-sort' ? q.items.map(it => `${it.key}=${it.cat}`)
+    : q.type === 'fen-remote' ? q.items.filter(it => it.correct).map(it => it.key)
+      : q.type === 'fen-wordsearch' ? q.words.map(w => w.word)
+        : q.items.map(it => `${it.key}=${it.answer}`);
+
   // Sunucunun puanlama için ihtiyaç duyduğu alanlar; anlatım metinleri ve görseller alınmaz.
   const question = q => {
     const r = { id: q.id, type: q.type || 'choice' };
     if (q.skill) r.skill = q.skill;
     if (r.type === 'match') r.pairs = q.pairs.length;
+    else if (r.type.startsWith('fen-')) r.answer = fenKey(q);
     else r.answer = Array.isArray(q.answer) ? q.answer.map(String) : [String(q.answer)];
     if (q.options) r.options = q.options.map(o => Array.isArray(o) ? { v: o[0], label: o[1] } : { v: o.v, label: o.label });
     return r;
