@@ -5,6 +5,7 @@ using ClassroomService.Services;
 using Microsoft.EntityFrameworkCore;
 using Shared.Authorization;
 using Shared.Extensions;
+using Shared.Seed;
 using Shared.Subscription;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,11 +21,13 @@ builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<IClassroomCommunityService, ClassroomCommunityService>();
 builder.Services.AddSubscriptionGuard(builder.Configuration);
 builder.Services.AddGuardianAccessClient(builder.Configuration);
+builder.Services.Configure<DemoSeedOptions>(builder.Configuration.GetSection(DemoSeedOptions.SectionName));
 
 var app = builder.Build();
 app.UseEduPlatformPipeline(configure: pipeline => pipeline.UseSubscriptionQuotaExceptions());
 app.MapHub<ClassroomHub>("/hubs/classroom");
 
 app.ApplyMigrations<ClassroomDbContext>();
+await ClassroomDemoSeeder.SeedAsync(app.Services);
 
 app.Run();

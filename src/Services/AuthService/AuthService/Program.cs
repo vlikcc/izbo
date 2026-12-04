@@ -7,6 +7,7 @@ using Shared.Extensions;
 using Shared.Internal;
 using Shared.Messaging;
 using Shared.RateLimiting;
+using Shared.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddEduPlatformWebHost();
@@ -26,6 +27,7 @@ builder.Services.AddSingleton<IMessageBus>(sp => sp.GetRequiredService<RabbitMqM
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddHostedService<OutboxProcessor>();
 builder.Services.Configure<AdminSeedOptions>(builder.Configuration.GetSection(AdminSeedOptions.SectionName));
+builder.Services.Configure<DemoSeedOptions>(builder.Configuration.GetSection(DemoSeedOptions.SectionName));
 
 builder.Services.AddAccountDirectoryClient(builder.Configuration);
 
@@ -36,5 +38,6 @@ app.UseEduPlatformPipeline(configure: pipeline => pipeline.UseRateLimiter());
 
 app.ApplyMigrations<AuthDbContext>();
 await AuthDataSeeder.SeedAsync(app.Services);
+await AuthDemoSeeder.SeedAsync(app.Services);
 
 app.Run();

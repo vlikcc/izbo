@@ -2,6 +2,7 @@ using Shared.Audit;
 using Shared.Configuration;
 using Shared.Extensions;
 using Shared.Internal;
+using Shared.Seed;
 using UserService.Data;
 using UserService.Services;
 using UserService.Services.Promotion;
@@ -21,11 +22,13 @@ builder.Services.Configure<PromotionOptions>(builder.Configuration.GetSection(Pr
 builder.Services.AddScoped<IGradePromotionService, GradePromotionService>();
 builder.Services.AddHostedService<PromotionWorker>();
 builder.Services.Configure<AdminSeedOptions>(builder.Configuration.GetSection(AdminSeedOptions.SectionName));
+builder.Services.Configure<DemoSeedOptions>(builder.Configuration.GetSection(DemoSeedOptions.SectionName));
 
 var app = builder.Build();
 app.UseEduPlatformPipeline();
 
 app.ApplyMigrations<UserDbContext>();
 await UserDataSeeder.SeedAsync(app.Services);
+await UserDemoSeeder.SeedAsync(app.Services);
 
 app.Run();

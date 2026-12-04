@@ -107,6 +107,8 @@ services:
       - Seed__Enabled=${SEED_ENABLED:-true}
       - Seed__Email=${SEED_ADMIN_EMAIL:-admin@eduplatform.local}
       - Seed__Password=${SEED_ADMIN_PASSWORD}
+      - DemoSeed__Enabled=${DEMO_SEED_ENABLED:-false}
+      - DemoSeed__Password=${DEMO_SEED_PASSWORD:-}
       - Internal__ApiKey=${INTERNAL_API_KEY:-dev-internal-key}
       - Internal__UserServiceUrl=http://userservice:80
       - OTEL_SERVICE_NAME=authservice
@@ -140,6 +142,8 @@ services:
       - Seed__Enabled=${SEED_ENABLED:-true}
       - Seed__Email=${SEED_ADMIN_EMAIL:-admin@eduplatform.local}
       - Seed__Password=${SEED_ADMIN_PASSWORD}
+      - DemoSeed__Enabled=${DEMO_SEED_ENABLED:-false}
+      - DemoSeed__Password=${DEMO_SEED_PASSWORD:-}
       - Internal__ApiKey=${INTERNAL_API_KEY:-dev-internal-key}
       - Internal__AuthServiceUrl=http://authservice:80
       - OTEL_SERVICE_NAME=userservice
@@ -162,6 +166,8 @@ services:
       - JWT__Audience=EduPlatformUsers
       - Frontend__Url=http://localhost:3000
       - Subscription__BaseUrl=http://subscriptionservice:80
+      - DemoSeed__Enabled=${DEMO_SEED_ENABLED:-false}
+      - DemoSeed__Password=${DEMO_SEED_PASSWORD:-}
       - Services__UserService=http://userservice
       - Subscription__FailOpen=true
       - Jitsi__AppId=${JITSI_APP_ID:-}

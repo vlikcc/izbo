@@ -279,10 +279,38 @@ okumada 404).
 | `cupTasks`, `cupProgress`, `cupPoints`, `cupJoined`, `joinCup`, `cupBoard`, `cupSummary`, `cupTheme`, `cupsWon`, `nickChoices` | **Yeni** — Kampüs Yıldız Kupası |
 | `avatarOf`, `saveAvatar`, `buyItem` | **Yeni** — Kampüs avatar |
 
+## Demo hesaplar (isteğe bağlı seed)
+
+`DEMO_SEED_ENABLED=true` ve `DEMO_SEED_PASSWORD` verilince AuthService, UserService ve ClassroomService her
+açılışta prototipin örnek okulunu ekler (`Shared.Seed.KampusDemoDirectory`, sabit kimliklerle). Yalnızca eksik
+olanı ekler: var olan hesaba, değiştirilmiş şifreye ya da sınıfa dokunmaz. Şifre bütün demo hesaplarında ortaktır
+ve repoda tutulmaz; YZ Kampüs şifre kurallarına uymazsa seed çalışmaz (AuthService loguna yazar). T.C. numaraları
+`NATIONAL_ID_*` anahtarları tanımlıyken eklenir; anahtarlar sonradan girilirse bir sonraki açılışta eklenir.
+Her hesap kullanıcı adıyla da giriş yapabilir.
+
+| Kullanıcı adı | Ad | Rol | T.C. | Sınıf / bağ |
+|---|---|---|---|---|
+| `demo.ali` | Ali Kaya | öğrenci, 1. sınıf | `10000001068` | 1-A |
+| `demo.mert` | Mert Aydın | öğrenci, 1. sınıf | `10000001136` | 1-A |
+| `demo.elif` | Elif Şahin | öğrenci, 1. sınıf | `10000001204` | 1-A |
+| `demo.zeynep` | Zeynep Kaya | öğrenci, 3. sınıf | `10000001372` | 3-B |
+| `demo.can` | Can Öztürk | öğrenci, 3. sınıf | `10000001440` | 3-B |
+| `demo.defne` | Defne Arslan | öğrenci, 3. sınıf | `10000001518` | 3-B |
+| `demo.deniz` | Deniz Yıldız | öğrenci, 3. sınıf | `12345678950` | 3-A |
+| `demo.ada` | Ada Koç | öğrenci, 3. sınıf | `10000001754` | sınıfsız |
+| `demo.ogretmen` | Ayşe Yılmaz | öğretmen | `10000001822` | 1-A, 3-A, 3-B'nin sahibi |
+| `demo.veli` | Selin Kaya | veli | `10000001990` | Ali ve Zeynep'in velisi |
+
+Prototipten farklar: Deniz'in prototipteki `12345678910` numarası kontrol hanesinden geçmediği için sunucuda
+`12345678950` kullanılır. Öğretmeni olmayan 3-C sınıfı oluşturulmaz. Prototipteki `Admin123` şifresi platformun
+en az 10 karakter kuralına uymaz; tek ortak şifre kullanılır. Numaralar test amaçlıdır, gerçek kişilere ait
+değildir. Gerçek okul verisi olan bir ortamda seed'i açmayın.
+
 ## 7. Bilerek dışarıda bırakılanlar / bilinen sınırlar
 
-- **Demo hesaplar ve `loginDemo`**: sunucu demo kullanıcı oluşturmaz. `12345678910` gibi kontrol hanesi tutmayan
-  numaralar yalnızca `NationalId:AllowDemoNumbers=true` iken (sadece `appsettings.Development.json`) kabul edilir.
+- **`loginDemo`** (tek tıkla demo girişi) yok. Demo hesaplar isteğe bağlı seed ile gelir, bkz. "Demo hesaplar".
+  `12345678910` gibi kontrol hanesi tutmayan numaralar yalnızca `NationalId:AllowDemoNumbers=true` iken
+  (sadece `appsettings.Development.json`) kabul edilir.
 - **Lig** (`league`, `leagueTable`): prototipte sahte isimlerle üretiliyor; sunucu karşılığı yok.
 - **Kampüs ödevi ≠ HomeworkService ödevi**: Kampüs ödevi "bir konuyu bitir"dir ve tamamlanması Kampüs konu
   kayıtlarından okunur; HomeworkService'in dosya/metin teslimli, notlandırılan ödevine dokunulmadı.

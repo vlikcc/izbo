@@ -88,6 +88,8 @@ services:
       Seed__Enabled: ${SEED_ENABLED:-false}
       Seed__Email: ${SEED_ADMIN_EMAIL:-}
       Seed__Password: ${SEED_ADMIN_PASSWORD:-}
+      DemoSeed__Enabled: ${DEMO_SEED_ENABLED:-false}
+      DemoSeed__Password: ${DEMO_SEED_PASSWORD:-}
       Smtp__Host: ${SMTP_HOST:-}
       Smtp__Port: ${SMTP_PORT:-587}
       Smtp__From: ${SMTP_FROM:-noreply@eduplatform.local}
@@ -135,6 +137,8 @@ services:
       Seed__Enabled: ${SEED_ENABLED:-false}
       Seed__Email: ${SEED_ADMIN_EMAIL:-}
       Seed__Password: ${SEED_ADMIN_PASSWORD:-}
+      DemoSeed__Enabled: ${DEMO_SEED_ENABLED:-false}
+      DemoSeed__Password: ${DEMO_SEED_PASSWORD:-}
       OTEL_SERVICE_NAME: userservice
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     depends_on:
@@ -170,6 +174,8 @@ services:
       Jitsi__AppId: ${JITSI_APP_ID:-}
       Jitsi__AppSecret: ${JITSI_APP_SECRET:-}
       Subscription__BaseUrl: http://subscriptionservice:80
+      DemoSeed__Enabled: ${DEMO_SEED_ENABLED:-false}
+      DemoSeed__Password: ${DEMO_SEED_PASSWORD:-}
       Services__UserService: http://userservice
       Subscription__FailOpen: "true"
       OTEL_SERVICE_NAME: classroomservice
