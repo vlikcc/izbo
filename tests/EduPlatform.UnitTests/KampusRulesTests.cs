@@ -54,7 +54,7 @@ public class KampusPasswordRulesTests
 
 public class KampusGraderTests
 {
-    private static JsonElement J(string json) => JsonDocument.Parse(json).RootElement.Clone();
+    private static JsonElement J(string json) => JsonElement.Parse(json);
 
     private static CatalogQuestion Q(string type, string[]? answer = null, int? pairs = null) =>
         new("q", type, answer, pairs, null, null);
